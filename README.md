@@ -61,6 +61,10 @@ data-villages.js / data-routes.js   (local seed)
 ├── build-gsap-esm.mjs   # builds public/vendor/gsap-esm.js from the gsap package (only needed to re-bundle)
 ├── data-villages.js     # village seed data (profile/history/culture/produce/spots/honors/people + sources)
 ├── data-routes.js       # curated route seed data (day nodes / provenance / caveat / source)
+├── build-static.mjs     # static build: q0der-dist/ (relative paths, pre-generated API JSON, WebP variants)
+├── optimize-images.mjs  # regenerate assets/img-optimized/ responsive WebP cache from public/img
+├── assets/img-optimized/ # committed image cache so static builds are deterministic and need no sharp
+├── QoderSites-静态部署说明.md # static deployment guide & verification record
 ├── README.md
 ├── .gitignore
 └── public/              # frontend assets served by server.js

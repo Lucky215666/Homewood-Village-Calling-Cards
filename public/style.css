@@ -1,12 +1,26 @@
 :root{
-  --bg:#F3EEE1;
-  --paper:#FBF8F0;
-  --ink:#2C2A24;
+  /* Qoder Sites Nudge 变量：默认值保持现有国风视觉不变。 */
+  --site-bg:#F3EEE1;
+  --site-fg:#2C2A24;
+  --site-accent:#4A6B53;
+  --site-on-accent:#F7EFD8;
+  --site-surface:#FBF8F0;
+  --site-muted:#8C8676;
+  --site-border:#E4DCC9;
+  --site-font:"Songti SC","STSong",-apple-system,"PingFang SC","Microsoft YaHei",serif;
+  --site-radius:18px;
+  --site-space:1;
+  --site-type:1;
+  --site-motion:1;
+
+  --bg:var(--site-bg);
+  --paper:var(--site-surface);
+  --ink:var(--site-fg);
   --sub:#5C574C;
-  --muted:#8C8676;
-  --line:#E4DCC9;
+  --muted:var(--site-muted);
+  --line:var(--site-border);
   --field:#EFE9DB;
-  --green:#4A6B53;
+  --green:var(--site-accent);
   --green-deep:#38523F;
   --green-soft:#E3E9DC;
   --blue:#3A5A78;
@@ -18,13 +32,16 @@
   --gold:#C69A3A;
   --orange:#B4472F;
   --seal:#9E3B2E;
-  --r-lg:18px;
-  --r-md:12px;
+  --r-lg:var(--site-radius);
+  --r-md:calc(var(--site-radius) * .6667);
   --shadow:0 2px 14px rgba(44,42,36,.07);
   --shadow-lg:0 18px 50px rgba(44,42,36,.16);
-  --sans:"Songti SC","STSong",-apple-system,"PingFang SC","Microsoft YaHei",serif;
+  --sans:var(--site-font);
   --serif:"STKaiti","KaiTi","Noto Serif SC","Songti SC","STSong",serif;
   --maxw:1180px;
+  --type-hero:calc(54px * var(--site-type));
+  --type-section:calc(34px * var(--site-type));
+  --motion-fast:calc(180ms * var(--site-motion));
 
   /* ---- 设计令牌补全（ui-ux-pro-max 规范 · v22） ---- */
   /* spacing scale */
@@ -65,7 +82,7 @@ img{max-width:100%}
 .nav-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,154,58,.42)}
 /* 跳到主要内容 */
 .skip-link{position:absolute;left:16px;top:-64px;z-index:var(--z-skip);
-  background:var(--green-deep);color:#F7EFD8;padding:10px 18px;border-radius:10px;
+  background:var(--green-deep);color:var(--site-on-accent);padding:10px 18px;border-radius:10px;
   font-weight:600;font-size:15px;transition:top .16s ease}
 .skip-link:focus{top:12px}
 /* 尊重系统「减少动态效果」偏好 */
@@ -81,8 +98,7 @@ img{max-width:100%}
 /* 之前这层是 82%~90% 不透明的暖色面纱，用来盖住「所有段落共用一张图」的旧结构。
    现在每一段都有自己的背景图，这层若还保持高不透明度会把配图整个洗白，
    所以改成极淡的纹理层，只在背景图缝隙处透出一点质感。 */
-.bg-photo{position:fixed;inset:0;z-index:-3;
-  background:url('../img/bg-scenery.png') center/cover no-repeat;opacity:.10}
+.bg-photo{display:none}
 .bg-veil{position:fixed;inset:0;z-index:-3;
   background:linear-gradient(rgba(243,238,225,.30),rgba(243,238,225,.42))}
 
@@ -105,8 +121,8 @@ img{max-width:100%}
   position:fixed;top:0;left:0;right:0;z-index:80;
   /* 首页（未滚动）：材质偏实，稳住首屏 */
   background:rgba(9,12,17,.78);
-  backdrop-filter:blur(22px) saturate(180%);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(12px) saturate(135%);
+  -webkit-backdrop-filter:blur(12px) saturate(135%);
   /* 顶部亮边 = 光打在材质上；下方用柔和投影与渐隐层取代 1px 硬分割线 */
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px -14px rgba(0,0,0,.6);
   transition:background .4s cubic-bezier(.32,.72,0,1),
@@ -223,7 +239,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 .sec-inner{
   position:relative;z-index:2;
   max-width:var(--maxw);margin:0 auto;
-  padding:var(--sec-pad-top,64px) 32px var(--sec-pad-y,96px);
+  padding:calc(var(--sec-pad-top,64px) * var(--site-space)) 32px calc(var(--sec-pad-y,96px) * var(--site-space));
 }
 /* 标题区：kicker → 标题 → 导语，间距统一 */
 .sec .kicker{margin-bottom:10px}
@@ -240,7 +256,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 
 .sec-title{
   font-family:var(--serif);
-  font-size:34px;font-weight:700;margin:0 0 14px;letter-spacing:1px;line-height:1.35;
+  font-size:var(--type-section);font-weight:700;margin:0 0 14px;letter-spacing:1px;line-height:1.35;
 }
 .sec-title.center{text-align:center}
 .sec-lead{font-size:16px;color:var(--sub);max-width:760px;margin:0 0 30px;line-height:1.9;text-align:justify}
@@ -259,9 +275,12 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 .hero .sec-mask{
   background:linear-gradient(120deg,rgba(31,44,34,.86) 0%,rgba(47,72,53,.72) 45%,rgba(31,44,34,.82) 100%);
 }
-/* Ken Burns：极缓慢的呼吸式缩放，让首屏画面"活着"但几乎察觉不到 */
+/* Ken Burns：只在桌面端播放一次，避免移动端长期占用合成层。 */
 .hero .sec-bg{
-  animation:heroBreathe 26s ease-in-out infinite alternate;
+  animation:heroBreathe 18s ease-out 1 both;
+}
+@media (max-width:920px){
+  .hero .sec-bg{animation:none}
 }
 @keyframes heroBreathe{
   from{transform:scale(1) translate3d(0,0,0)}
@@ -276,7 +295,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 .hero .kicker{color:#E4EFDD}
 .hero-title{
   font-family:var(--serif);
-  font-size:54px;line-height:1.28;font-weight:700;
+  font-size:var(--type-hero);line-height:1.28;font-weight:700;
   letter-spacing:2px;margin:0 0 22px;color:#F6F3E9;
 }
 .hero-sub{font-size:18px;color:#DCE4D6;max-width:560px;margin:0 0 34px;line-height:1.95}
@@ -307,10 +326,10 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:13px 28px;border-radius:999px;border:1px solid transparent;
   font-size:16px;font-weight:600;cursor:pointer;background:none;
-  min-height:48px;transition:transform .12s,opacity .15s,background .15s;
+  min-height:48px;transition:transform var(--motion-fast),opacity var(--motion-fast),background var(--motion-fast);
 }
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--green);color:#F7EFD8}
+.btn-primary{background:var(--green);color:var(--site-on-accent)}
 .btn-primary:hover{background:var(--green-deep)}
 .btn-ghost{border-color:var(--line);color:var(--sub);background:var(--paper)}
 .btn-ghost:hover{border-color:var(--green);color:var(--green-deep)}
@@ -391,6 +410,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
     radial-gradient(90% 80% at 50% 108%, rgba(198,154,58,.10), rgba(251,248,240,0) 62%),
     linear-gradient(180deg,#FBF8F0,#F4EFE2);
 }
+.map-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
 /* 内侧细描边 */
 #map-canvas::after{
   content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
@@ -448,7 +468,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
   transition:background .15s,color .15s;
 }
 .chip:hover{background:var(--green-soft);color:var(--green-deep)}
-.chip.on{background:var(--green);color:#F7EFD8;font-weight:600}
+.chip.on{background:var(--green);color:var(--site-on-accent);font-weight:600}
 
 /* ---------- village wall ---------- */
 .wall-sec{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -534,7 +554,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 }
 .tz-seal{
   flex:0 0 auto;width:60px;height:60px;border-radius:12px;
-  background:var(--seal);color:#F7EFD8;font-family:var(--serif);
+  background:var(--seal);color:var(--site-on-accent);font-family:var(--serif);
   font-weight:700;font-size:19px;letter-spacing:1px;line-height:1.1;
   display:grid;place-items:center;text-align:center;
   box-shadow:inset 0 0 0 1px rgba(247,239,216,.35);
@@ -564,7 +584,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 .tz-steps li::before{
   counter-increment:tz;content:counter(tz);
   position:absolute;top:12px;left:14px;width:26px;height:26px;border-radius:50%;
-  background:var(--green);color:#F7EFD8;font-family:var(--serif);font-weight:700;font-size:14px;
+  background:var(--green);color:var(--site-on-accent);font-family:var(--serif);font-weight:700;font-size:14px;
   display:grid;place-items:center;
 }
 .tz-steps li b{display:block;font-family:var(--serif);font-size:16px;color:var(--ink);margin-bottom:5px;letter-spacing:.5px}
@@ -622,7 +642,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
   background:var(--paper);color:var(--sub);font-size:18px;cursor:pointer;
   display:grid;place-items:center;
 }
-.detail-close:hover{background:var(--green);color:#F7EFD8;border-color:var(--green)}
+.detail-close:hover{background:var(--green);color:var(--site-on-accent);border-color:var(--green)}
 .detail-body{padding:38px 40px 56px}
 
 .vhead h1{font-family:var(--serif);font-size:34px;font-weight:700;margin:0 0 6px;letter-spacing:1px}
@@ -652,7 +672,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
   display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s;
 }
 .poi-tab:hover{border-color:var(--green);color:var(--green-deep)}
-.poi-tab.on{background:var(--green);color:#F7EFD8;border-color:var(--green);font-weight:600}
+.poi-tab.on{background:var(--green);color:var(--site-on-accent);border-color:var(--green);font-weight:600}
 .poi-tab i{font-style:normal;font-size:11.5px;opacity:.75}
 .poi{border-radius:var(--r-md);padding:14px 16px;background:var(--bg)}
 .poi h4{margin:0 0 5px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -727,7 +747,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
 .featured-wrap[style*="display: none"]{display:none}
 .feat-kicker{
   display:inline-block;font-family:var(--serif);font-size:13px;letter-spacing:2px;
-  color:#F7EFD8;background:var(--seal);padding:5px 14px;border-radius:999px;margin-bottom:14px;
+  color:var(--site-on-accent);background:var(--seal);padding:5px 14px;border-radius:999px;margin-bottom:14px;
 }
 .featured{
   display:grid;grid-template-columns:1.05fr 1fr;gap:0;
@@ -841,12 +861,7 @@ section{scroll-margin-top:calc(var(--nav-h) - 46px)}
   will-change:transform,opacity;
   transform:translate3d(0,0,0);
 }
-.intro .sec-bg{background-image:url('../img/m-wheat.png')}
-.map-sec .sec-bg{background-image:url('../img/m-valley.png')}
-.wall-sec .sec-bg{background-image:url('../img/m-miao.png')}
-.routes-sec .sec-bg{background-image:url('../img/m-ridge.png')}
-.local-sec .sec-bg{background-image:url('../img/m-folk.png')}
-.about-sec .sec-bg{background-image:url('../img/m-sunset.png')}
+/* 非首屏背景由 data-bg + IntersectionObserver 按需加载，避免 CSS 提前下载全部大图。 */
 /* 落到背景上的标题/正文转浅色 + 阴影保可读 */
 .intro .kicker,.map-sec .kicker,.wall-sec .kicker,.routes-sec .kicker,.local-sec .kicker,.about-sec .kicker{color:#CFE0C6}
 .intro .sec-title,.map-sec .sec-title,.wall-sec .sec-title,.routes-sec .sec-title,.local-sec .sec-title,.about-sec .sec-title{color:#F6F3E9;text-shadow:0 1px 4px rgba(0,0,0,.55)}
@@ -1010,7 +1025,7 @@ body.nav-open{overflow:hidden}
    ≤ 920px —— 平板与手机共用
    ============================================================ */
 @media (max-width:920px){
-  :root{--nav-h:64px}
+  :root{--nav-h:64px;--type-hero:calc(40px * var(--site-type));--type-section:calc(27px * var(--site-type))}
   /* 导航：横向链接换成抽屉 */
   .nav-links-desktop{display:none}
 
@@ -1022,14 +1037,14 @@ body.nav-open{overflow:hidden}
 
   /* Hero */
   .hero-inner{grid-template-columns:1fr;gap:34px;padding:60px 22px 52px}
-  .hero-title{font-size:40px;letter-spacing:1px}
+  .hero-title{letter-spacing:1px}
   .hero-sub{font-size:16.5px;max-width:none}
   .hero-slogan{font-size:17px}
   .hero-stats{gap:12px}
 
   /* 通用区块 */
   .sec-inner{padding:var(--sec-pad-top,48px) 22px var(--sec-pad-y,64px)}
-  .sec-title{font-size:27px}
+  .sec-title{letter-spacing:.8px}
   .sec-lead{font-size:15.5px;line-height:1.85}
 
   /* 地图 */
@@ -1078,7 +1093,7 @@ body.nav-open{overflow:hidden}
    ≤ 640px —— 手机
    ============================================================ */
 @media (max-width:640px){
-  :root{--nav-h:62px}
+  :root{--nav-h:62px;--type-hero:calc(32px * var(--site-type));--type-section:calc(23px * var(--site-type))}
   .nav-inner{padding:9px 14px}
   .brand-text{font-size:19px;letter-spacing:.5px}
   .brand-logo{width:38px;height:38px;flex:0 0 38px;border-radius:9%}
@@ -1086,7 +1101,7 @@ body.nav-open{overflow:hidden}
   .nav-search input{font-size:16px} /* ≥16px 防止 iOS 聚焦时自动放大 */
 
   .hero-inner{padding:46px 18px 42px;gap:28px}
-  .hero-title{font-size:32px;line-height:1.34;letter-spacing:.5px;margin-bottom:18px}
+  .hero-title{line-height:1.34;letter-spacing:.5px;margin-bottom:18px}
   .hero-sub{font-size:15.5px;line-height:1.85}
   .hero-slogan{font-size:15.5px;padding:5px 0 5px 12px}
   .hero-slogan .hl{font-size:1.34em}
@@ -1096,7 +1111,7 @@ body.nav-open{overflow:hidden}
   .stat i{font-size:12.5px;letter-spacing:.5px;margin-top:6px}
 
   .sec-inner{padding:var(--sec-pad-top,40px) 18px var(--sec-pad-y,48px)}
-  .sec-title{font-size:23px;letter-spacing:.5px}
+  .sec-title{letter-spacing:.5px}
   .sec-lead{font-size:15px;line-height:1.8}
   .kicker{font-size:12px;letter-spacing:2.5px}
 
@@ -1161,13 +1176,13 @@ body.nav-open{overflow:hidden}
    ≤ 380px —— 小屏手机（iPhone SE 等）
    ============================================================ */
 @media (max-width:380px){
-  .hero-title{font-size:28px}
+  :root{--type-hero:calc(28px * var(--site-type));--type-section:calc(21px * var(--site-type))}
   /* 四张数据卡保持 2×2：改成单列会让首屏多占近 120px */
   .hero-stats{grid-template-columns:1fr 1fr;gap:9px}
   .stat{padding:13px 10px;border-radius:12px}
   .stat b{font-size:26px}
   .stat i{font-size:12px;margin-top:4px;letter-spacing:.5px}
-  .sec-title{font-size:21px}
+  .sec-title{letter-spacing:.3px}
   .vrow-cover{height:124px}
   .tz-slogan p{font-size:17px}
   .rd-gal{grid-template-columns:1fr}
@@ -1243,7 +1258,7 @@ body.nav-open{overflow:hidden}
 
 /* 首屏背景缓慢呼吸（Ken Burns） */
 @media (prefers-reduced-motion: reduce){
-  .hero::before{animation:none}
+  .hero .sec-bg{animation:none}
 }
 
 

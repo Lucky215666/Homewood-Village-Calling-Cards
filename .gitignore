@@ -33,3 +33,10 @@ coverage/
 
 # 本地开发用的临时 mock 服务（仅用于预览，不入库）
 mock-server.local.js
+
+# 静态部署产物（npm run build 生成，可随时重建，不入库）
+q0der-dist/
+qoder-sites-dist.zip
+
+# Qoder Sites 平台生成的设计元数据快照
+*.qoder.site

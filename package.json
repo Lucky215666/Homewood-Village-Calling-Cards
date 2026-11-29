@@ -7,7 +7,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build:gsap": "node build-gsap-esm.mjs"
+    "build": "node build-static.mjs",
+    "build:static": "node build-static.mjs",
+    "build:gsap": "node build-gsap-esm.mjs",
+    "optimize:images": "node optimize-images.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -59,6 +59,10 @@ data-villages.js / data-routes.js   (local seed)
 ├── package.json         # name=homewood · type=commonjs · main=server.js · engines node>=22 · no deps
 ├── data-villages.js     # village seed data (profile/history/culture/produce/spots/honors/people + sources)
 ├── data-routes.js       # curated route seed data (day nodes / provenance / caveat / source)
+├── build-static.mjs     # static build: q0der-dist/ (relative paths, pre-generated API JSON, WebP variants)
+├── optimize-images.mjs  # regenerate assets/img-optimized/ responsive WebP cache from public/img
+├── assets/img-optimized/ # committed image cache so static builds are deterministic and need no sharp
+├── QoderSites-静态部署说明.md # static deployment guide & verification record
 ├── README.md
 ├── .gitignore
 └── public/              # frontend assets served by server.js
@@ -78,6 +82,14 @@ Requires **Node.js ≥ 22**. No install step is needed (no dependencies).
 npm start            # same as: node server.js
 # open http://localhost:8081
 ```
+
+```bash
+# static build (no Node runtime / database needed at deploy time)
+npm run build        # → q0der-dist/ (relative paths, works at / and /preview/abc/)
+npm run optimize:images  # only after adding/replacing photos (needs sharp)
+```
+
+`q0der-dist/` is a build artifact and is git-ignored; rebuild it after changing source or data. The pre-compressed WebP cache in `assets/img-optimized/` is committed so any machine produces the same build without installing `sharp`. See [QoderSites-静态部署说明.md](QoderSites-静态部署说明.md) for details.
 
 Static pages and all client logic run without a database. The `/api/*` data endpoints require the environment variables below; otherwise they return `数据库未就绪`.
 

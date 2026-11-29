@@ -599,13 +599,13 @@ const MAP_ZOOM_MIN = 0.8;
 const MAP_ZOOM_MAX = 8;
 const MAP_ZOOM_FACTOR = 1.45;
 
-// 省级填色：按收录乡村数分档，越多越深；无收录用中性纸色
-const MAP_TINT_EMPTY = '#EBE4D3';
+// 省级填色：深色玻璃主题——无收录=深墨绿，收录越多越亮（“点亮”感）
+const MAP_TINT_EMPTY = '#1b241d';
 const MAP_TINT_STEPS = [
-  { min: 6, color: '#7FAE77' },
-  { min: 3, color: '#98C08B' },
-  { min: 2, color: '#B4D0A4' },
-  { min: 1, color: '#D2E2C3' }
+  { min: 6, color: '#7FB069' },
+  { min: 3, color: '#5c8a5f' },
+  { min: 2, color: '#456b4d' },
+  { min: 1, color: '#35543d' }
 ];
 function mapTint(n) {
   for (const st of MAP_TINT_STEPS) if (n >= st.min) return st.color;
@@ -809,17 +809,17 @@ async function initMap() {
     },
     geo: Object.assign({
       map: meta.map,
-      roam: { scaleLimit: { min: MAP_ZOOM_MIN, max: MAP_ZOOM_MAX } },
+      roam: 'move',
       label: { show: false },
       itemStyle: {
         areaColor: MAP_TINT_EMPTY,
-        borderColor: 'rgba(74,107,83,.32)',
+        borderColor: 'rgba(214,178,74,.26)',
         borderWidth: 1,
-        shadowColor: 'rgba(44,42,36,.14)',
+        shadowColor: 'rgba(0,0,0,.45)',
         shadowBlur: 18,
         shadowOffsetY: 7
       },
-      emphasis: { label: { show: false }, itemStyle: { areaColor: '#E9E1CD' } },
+      emphasis: { label: { show: false }, itemStyle: { areaColor: '#2b3a2e' } },
       select: { disabled: true },
       zlevel: 0
     }, { zoom: view.zoom }, (view.center ? { center: view.center } : {})),
@@ -829,11 +829,11 @@ async function initMap() {
       show: false,
       seriesIndex: 0,
       pieces: [
-        { min: 6, color: '#7FAE77' },
-        { min: 3, max: 5, color: '#98C08B' },
-        { min: 2, max: 2, color: '#B4D0A4' },
-        { min: 1, max: 1, color: '#D2E2C3' },
-        { value: 0, color: '#EBE4D3' }
+        { min: 6, color: '#7FB069' },
+        { min: 3, max: 5, color: '#5c8a5f' },
+        { min: 2, max: 2, color: '#456b4d' },
+        { min: 1, max: 1, color: '#35543d' },
+        { value: 0, color: '#1b241d' }
       ]
     },
     series: [
@@ -845,7 +845,7 @@ async function initMap() {
         zlevel: 1,
         data: regionData,
         label: { show: false },
-        itemStyle: { areaColor: MAP_TINT_EMPTY, borderColor: 'rgba(74,107,83,.32)', borderWidth: 1 },
+        itemStyle: { areaColor: MAP_TINT_EMPTY, borderColor: 'rgba(214,178,74,.26)', borderWidth: 1 },
         emphasis: {
           label: {
             show: true, color: '#2C2A24', fontSize: 12, fontWeight: 600,

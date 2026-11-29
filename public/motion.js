@@ -11,18 +11,23 @@
     4. 渐进增强 —— GSAP 未加载成功时静默降级，页面照常可用。
    ============================================================ */
 
-import { gsap, ScrollTrigger } from '/vendor/gsap-esm.js';
-
 /* ---------- 基础设置 ---------- */
 
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COMPACT = window.matchMedia('(max-width: 920px)').matches;
+let gsap = null;
+let ScrollTrigger = null;
 
-// 全站默认缓动：干脆的减速，不回弹（back/elastic/bounce 会让国风页面显廉价）
-gsap.defaults({ ease: 'power2.out', duration: 0.8 });
-
-if (REDUCED) {
-  // 减少动态效果：清掉所有可能的位移动画，内容直接呈现
-  gsap.set('*', { clearProps: 'transform,opacity,visibility' });
+// 桌面端才加载 GSAP；移动端用原生 rAF 保留数字滚动，背景擦除不依赖 GSAP。
+async function loadMotionEngine() {
+  if (REDUCED || COMPACT) return;
+  try {
+    ({ gsap, ScrollTrigger } = await import('./vendor/gsap-esm.js'));
+    gsap.defaults({ ease: 'power2.out', duration: 0.8 });
+  } catch (e) {
+    gsap = null;
+    ScrollTrigger = null;
+  }
 }
 
 /* ---------- 工具函数 ---------- */
@@ -34,6 +39,24 @@ const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 function countUp(el, target, opts) {
   const o = opts || {};
   if (REDUCED) { el.textContent = String(target); return; }
+
+  // 移动端不加载 GSAP，用原生 rAF 保留同一视觉效果，避免额外脚本与主线程开销。
+  if (!gsap) {
+    const duration = (o.duration || 1.6) * 1000;
+    const delay = (o.delay || 0) * 1000;
+    const start = performance.now() + delay;
+    el.textContent = '0';
+    const tick = (now) => {
+      const p = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    };
+    requestAnimationFrame(tick);
+    return;
+  }
+
   const obj = { v: 0 };
   el.textContent = '0';
   gsap.to(obj, {
@@ -100,21 +123,29 @@ function animateHero() {
 
 /* ---------- 1b. Hero 统计数字滚动 ---------- */
 
+let statsAnimationStarted = false;
+
 function animateHeroStats() {
+  if (REDUCED || statsAnimationStarted) return;
   const map = [
     ['stat-villages', 'villages'],
     ['stat-counties', 'counties'],
     ['stat-pois', 'pois'],
     ['stat-routes', 'routes']
   ];
-  const stats = (window.__homeStats || null);
+  const stats = window.__homeStats;
+  // 占位文本通常是 0，不能把它误当成最终值；等待 app.js 发出真实数据事件。
+  if (!stats) return;
+  let started = false;
   map.forEach((pair, i) => {
     const el = document.getElementById(pair[0]);
     if (!el) return;
-    const target = stats ? stats[pair[1]] : parseInt(el.textContent, 10);
+    const target = stats[pair[1]];
     if (isNaN(target)) return;
     countUp(el, target, { delay: 0.55 + i * 0.12, duration: 1.5 });
+    started = true;
   });
+  if (started) statsAnimationStarted = true;
 }
 
 /* ============================================================
@@ -489,6 +520,8 @@ function attachSectionBackdrop() {
   })).filter((l) => l.bg);
 
   if (!layers.length) return;
+  // 供验证脚本确认所有段落背景都已注册。
+  window.__backdropLayerIds = layers.map((l) => l.sec.id);
 
   // 分界线元素：全局只有一个，避免每段一套
   let line = document.querySelector('.wipe-line');
@@ -549,7 +582,7 @@ function attachSectionBackdrop() {
     if (y >= maxScroll - 2 && idx === n - 1) p = 1;
 
     if (REDUCED) {
-      // 减少动态效果：不做擦除过渡，直接显示当前段
+      // 减少动态效果：直接显示当前段，不播放擦除过渡。
       layers.forEach((l, i) => paint(l, i === idx ? FULL : HIDDEN));
       line.style.opacity = '0';
       return;
@@ -683,6 +716,8 @@ function attachSectionBackdrop() {
   }
   // 供验证脚本强制刷新
   window.__refreshBackdrop = () => { invalidate(); apply(); };
+  // 供 app.js 在异步内容（搜索 / 筛选重建列表）改变段落高度后重新测量
+  window.__invalidateBackdrop = () => { invalidate(); schedule(); };
 }
 
 /* ============================================================
@@ -690,6 +725,8 @@ function attachSectionBackdrop() {
    ============================================================ */
 
 function initMotion() {
+  if (!gsap || !ScrollTrigger) return;
+
   animateHero();
   animateHeroStats();
   animateSectionHeadings();
@@ -702,7 +739,6 @@ function initMotion() {
   attachButtonMotion();
   attachDetailMotion();
   attachNavMotion();
-  attachSectionBackdrop();
 
   // 页面内容是异步渲染的（接口取数 + ECharts 初始化），布局高度会持续变化。
   // ScrollTrigger 的触发位置是基于测量值算出来的，所以必须在内容稳定后
@@ -717,17 +753,21 @@ function initMotion() {
     document.fonts.ready.then(refresh).catch(() => {});
   }
   window.addEventListener('load', refresh);
-
-  window.__motionReady = true;
 }
 
-// 等待 app.js 完成首屏渲染后再启动动效
-if (document.readyState === 'complete') {
-  setTimeout(initMotion, 60);
-} else {
-  window.addEventListener('load', () => setTimeout(initMotion, 60));
-}
+// 背景擦除立即启动，不等 GSAP；桌面端再异步增强其余动效。
+attachSectionBackdrop();
+window.__motionReady = true;
+window.addEventListener('home:stats-ready', () => {
+  // 桌面端若 GSAP 尚未加载完成，交给加载完成后的统一入口处理。
+  if (!REDUCED && !COMPACT && !gsap) return;
+  animateHeroStats();
+});
 
-// 供调试与验证使用
-window.__gsap = gsap;
-window.__ScrollTrigger = ScrollTrigger;
+loadMotionEngine().then(() => {
+  initMotion();
+  animateHeroStats();
+  // 供调试与验证使用
+  window.__gsap = gsap;
+  window.__ScrollTrigger = ScrollTrigger;
+});

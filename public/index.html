@@ -25,7 +25,7 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="#home">
-      <img class="brand-logo" src="/img/logo.png?v=2" alt="">
+      <img class="brand-logo" src="/img/logo.png?v=2" alt="" width="50" height="50" fetchpriority="high" decoding="async">
       <span class="brand-text">旧林游</span>
     </a>
     <nav class="nav-links nav-links-desktop" id="nav-links-desktop" aria-label="主导航">
@@ -83,7 +83,7 @@
 
   <!-- ===== 什么是乡村名片 ===== -->
   <section class="sec intro" id="intro">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-wheat.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker center">OUR NAME</p>
@@ -97,7 +97,7 @@
 
   <!-- ===== 乡村地图 ===== -->
   <section class="sec map-sec" id="map">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-valley.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker">EXPLORE ON THE MAP</p>
@@ -111,7 +111,7 @@
         <button class="strip-btn next" id="strip-next" type="button" aria-label="向右滚动">›</button>
       </div>
       <div class="map-wrap">
-        <div id="map-canvas"></div>
+        <div id="map-canvas"><div class="map-loading" role="status">地图加载中…</div></div>
         <!-- 视图控制：缩放 / 复位（右下角，浮动在地图之上） -->
         <div class="map-tools" id="map-tools" role="group" aria-label="地图视图控制">
           <div class="map-tools-row">
@@ -136,7 +136,7 @@
 
   <!-- ===== 乡村名片墙 ===== -->
   <section class="sec wall-sec" id="villages">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-miao.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker">RURAL NAME CARDS</p>
@@ -148,7 +148,7 @@
 
   <!-- ===== 精品线路 ===== -->
   <section class="sec routes-sec" id="routes">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-ridge.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker">CURATED ROUTES</p>
@@ -160,7 +160,7 @@
 
   <!-- ===== 乡村土著 ===== -->
   <section class="sec local-sec" id="local">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-folk.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker">LOCAL COMPANIONS</p>
@@ -207,7 +207,7 @@
 
   <!-- ===== 关于 / 数据来源 / FAQ ===== -->
   <section class="sec about-sec" id="about">
-    <div class="sec-bg" aria-hidden="true"></div>
+    <div class="sec-bg" data-bg="img/m-sunset.png" data-bg-responsive="true" aria-hidden="true"></div>
     <div class="sec-mask" aria-hidden="true"></div>
     <div class="sec-inner">
       <p class="kicker center">ABOUT & SOURCES</p>
@@ -223,7 +223,7 @@
 <footer class="footer">
   <div class="footer-inner">
     <div class="f-brand">
-      <img class="brand-logo f-logo" src="/img/logo.png?v=2" alt="">
+      <img class="brand-logo f-logo" src="/img/logo.png?v=2" alt="" width="54" height="54" loading="lazy" decoding="async">
       <b class="f-name">旧林游</b>
     </div>
     <p class="f-tag">村村有名片，千村千样</p>
@@ -261,9 +261,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="/vendor/echarts.min.js"></script>
-<script src="/app.js?v=44"></script>
+<script src="/vendor/echarts.min.js" defer></script>
+<script src="/app.js?v=46" defer></script>
 <!-- 动效模块（GSAP）：仅视觉动效，模块加载失败时静默降级，不影响页面功能 -->
-<script type="module" src="/motion.js?v=12"></script>
+<script type="module" src="/motion.js?v=16"></script>
 </body>
 </html>

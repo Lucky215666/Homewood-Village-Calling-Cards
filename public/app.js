@@ -8,6 +8,8 @@
    数据接口：GET /api/home 与 GET /api/village?id=xxx（均为只读）。
    ============================================================ */
 
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const state = {
   home: null,
   geo: {},
@@ -200,6 +202,83 @@ const VILLAGE_MEDIA = {
 
 function mediaOf(id) { return VILLAGE_MEDIA[id] || null; }
 
+/* 静态构建使用 WebP 响应式变体；动态开发版继续使用 public/img 原图。 */
+function photoSrc(src, width) {
+  if (!window.__STATIC_BUILD__ || !src) return src;
+  return String(src).replace(/\.(jpe?g|png)$/i, '-' + width + '.webp');
+}
+
+function photoSrcSet(src) {
+  if (!window.__STATIC_BUILD__ || !src) return '';
+  return photoSrc(src, 640) + ' 640w, ' + photoSrc(src, 1600) + ' 1600w';
+}
+
+function detailImage(src, alt, sizes, eager) {
+  const srcset = photoSrcSet(src);
+  const loading = eager ? 'eager' : 'lazy';
+  const fetchpriority = eager ? ' fetchpriority="high"' : '';
+  return `<img src="${photoSrc(src, eager ? 1600 : 640)}"${srcset ? ` srcset="${srcset}" sizes="${sizes}"` : ''} alt="${esc(alt)}" loading="${loading}" decoding="async"${fetchpriority}>`;
+}
+
+/* 卡片封面与段落背景按需加载，避免页面打开即下载几十张大图。 */
+let lazyBgObserver = null;
+let sectionBgObserver = null;
+function loadLazyBackground(el) {
+  if (!el || !el.dataset.bg || el.dataset.bgLoaded) return;
+  const width = el.dataset.bgWidth
+    ? Number(el.dataset.bgWidth)
+    : (el.dataset.bgResponsive && window.innerWidth <= 920 ? 960 : 1600);
+  const src = photoSrc(el.dataset.bg, width);
+  el.style.backgroundImage = 'url("' + src + '")';
+  el.dataset.bgLoaded = 'true';
+}
+
+function observeLazyBackgrounds(root) {
+  const nodes = Array.from((root || document).querySelectorAll('[data-bg]'));
+  if (!nodes.length) return;
+  if (!('IntersectionObserver' in window)) {
+    nodes.forEach(loadLazyBackground);
+    return;
+  }
+
+  const sectionBackgrounds = nodes.filter((el) => el.dataset.bgResponsive);
+  const regularBackgrounds = nodes.filter((el) => !el.dataset.bgResponsive);
+
+  if (sectionBackgrounds.length) {
+    if (!sectionBgObserver) {
+      sectionBgObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const bg = entry.target.querySelector('[data-bg-responsive]');
+          loadLazyBackground(bg);
+          sectionBgObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '320px 0px' });
+    }
+    // 背景层本身是 position:fixed，必须观察所属段落，否则所有图层都会被视为在视口内。
+    sectionBackgrounds.forEach((el) => sectionBgObserver.observe(el.closest('.sec') || el));
+  }
+
+  if (regularBackgrounds.length) {
+    if (!lazyBgObserver) {
+      lazyBgObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          loadLazyBackground(entry.target);
+          lazyBgObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '320px 0px' });
+    }
+    // 名片墙 / 线路列表会被整体重建（搜索、筛选），旧节点已脱离文档。
+    // 观察器会一直持有这些失效节点，反复搜索会持续累积；所以每次重建后
+    // 断开旧目标，再按「当前文档里尚未加载的背景」重新观察。
+    lazyBgObserver.disconnect();
+    document.querySelectorAll('[data-bg]:not([data-bg-responsive])').forEach((el) => {
+      if (!el.dataset.bgLoaded) lazyBgObserver.observe(el);
+    });
+  }
+}
+
 async function api(path) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' } });
   let data = null;
@@ -352,12 +431,15 @@ function renderHeroStats() {
   document.getElementById('stat-routes').textContent = s.routes;
   // 供动效模块（motion.js）读取，用于统计数字滚动计数
   window.__homeStats = s;
+  // 数据可能比 GSAP 模块更晚就绪，用事件触发一次计数动画，避免启动竞态。
+  window.dispatchEvent(new Event('home:stats-ready'));
 }
 
 /* ============================================================
     地图
    ============================================================ */
 
+let miniMapObserver = null;
 function renderMiniStrip() {
   const row = document.getElementById('mini-strip');
   if (!row) return;
@@ -365,14 +447,30 @@ function renderMiniStrip() {
   if (!entries.some((e) => e.key === state.mapScope)) state.mapScope = 'china';
   row.innerHTML = entries.map((e, i) => `
     <button class="mini ${state.mapScope === e.key ? 'on' : ''}" data-scope="${esc(e.key)}" type="button" title="${esc(e.label)}">
-      <span class="mini-map" id="mini-${i}"></span>
+      <span class="mini-map" id="mini-${i}" data-mini-index="${i}" aria-hidden="true"></span>
       <span class="mini-label">${esc(e.short)}</span>
     </button>`).join('');
   row.querySelectorAll('[data-scope]').forEach((b) => b.addEventListener('click', () => {
     state.mapScope = b.dataset.scope;
     renderMiniStrip(); initMap();
   }));
-  entries.forEach((e, i) => drawMini(e, i));
+  const maps = row.querySelectorAll('.mini-map');
+  if (!('IntersectionObserver' in window)) {
+    entries.forEach((e, i) => drawMini(e, i));
+  } else {
+    // 列表重建后旧的 .mini-map 已经脱离文档；复用旧观察器会累积失效目标，
+    // 且回调闭包里还是首次渲染的 entries 快照。每次重建都换一个新观察器。
+    if (miniMapObserver) miniMapObserver.disconnect();
+    miniMapObserver = new IntersectionObserver((observed) => {
+      observed.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const i = Number(entry.target.dataset.miniIndex);
+        drawMini(entries[i], i);
+        miniMapObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '360px 0px' });
+    maps.forEach((el) => miniMapObserver.observe(el));
+  }
   updateStripNav();
 }
 
@@ -516,6 +614,7 @@ function mapTint(n) {
 
 // 视图状态：切换底图范围时重置，同一底图重绘（筛选变化）时沿用
 let mapScopeKey = null;
+let mapInitToken = 0;
 let mapDefaultView = { zoom: 1.05, center: null };
 let mapView = null;
 let mapToolsWired = false;
@@ -646,13 +745,16 @@ function wireMapTools() {
 async function initMap() {
   const dom = document.getElementById('map-canvas');
   if (!dom) return;
+  const token = ++mapInitToken;
   const meta = scopeMeta(state.mapScope);
   const ok = await loadScopeGeo(meta);
+  if (token !== mapInitToken) return;
   if (!ok) {
     dom.innerHTML = '<div class="empty" style="margin:40px">地图底图加载失败，请检查网络后刷新。村庄列表不受影响。</div>';
     return;
   }
   if (state.charts.map) { try { state.charts.map.dispose(); } catch (e) {} }
+  dom.innerHTML = '';
   const chart = echarts.init(dom);
   state.charts.map = chart;
 
@@ -672,9 +774,9 @@ async function initMap() {
   const regionData = buildRegionData(meta, mapCounts(meta));
 
   chart.setOption({
-    animation: true,
-    animationDuration: 600,
-    animationDurationUpdate: 260,
+    animation: !REDUCED_MOTION,
+    animationDuration: 420,
+    animationDurationUpdate: 220,
     animationEasingUpdate: 'cubicOut',
     tooltip: {
       trigger: 'item', confine: true,
@@ -761,10 +863,10 @@ async function initMap() {
       },
       {
         name: '已点亮乡村',
-        type: 'effectScatter',
+        type: REDUCED_MOTION ? 'scatter' : 'effectScatter',
         coordinateSystem: 'geo',
         zlevel: 2,
-        rippleEffect: { brushType: 'stroke', scale: 3.4, period: 4, number: 3 },
+        rippleEffect: REDUCED_MOTION ? undefined : { brushType: 'stroke', scale: 3.4, period: 4, number: 3 },
         symbol: 'circle',
         symbolSize: 11,
         itemStyle: {
@@ -827,13 +929,15 @@ function renderVList() {
   if (count) count.textContent = '（' + list.length + ' 张）';
   if (!list.length) {
     el.innerHTML = '<div class="empty" style="grid-column:1/-1">没有匹配的乡村，换个筛选条件试试。</div>';
+    // 列表高度变化会改变后续段落的位置，通知背景擦除层重新测量。
+    if (window.__invalidateBackdrop) window.__invalidateBackdrop();
     return;
   }
   el.innerHTML = list.map((v) => {
     const m = mediaOf(v.id);
     return `
     <article class="vrow ${m ? 'has-img' : ''}" data-id="${esc(v.id)}">
-      ${m ? `<div class="vrow-cover" style="background-image:url('${m.hero.src}')"></div>` : ''}
+      ${m ? `<div class="vrow-cover" data-bg="${m.hero.src}" data-bg-width="640" aria-hidden="true"></div>` : ''}
       <div class="vrow-title">
         <h3>${esc(v.name)}</h3>
         <span class="vrow-region">${esc(regionText(v))}</span>
@@ -850,6 +954,9 @@ function renderVList() {
     </article>`;
   }).join('');
   el.querySelectorAll('.vrow').forEach((c) => c.addEventListener('click', () => openDetail(c.dataset.id)));
+  observeLazyBackgrounds(el);
+  // 搜索 / 筛选会重建列表并改变页面高度，通知背景擦除层重新测量段落位置。
+  if (window.__invalidateBackdrop) window.__invalidateBackdrop();
 }
 
 /* 名片墙顶部：典型案例 / 优秀名片（下庄村） */
@@ -864,7 +971,7 @@ function renderFeatured() {
   el.innerHTML = `
     <div class="feat-kicker">典型案例 · 优秀名片</div>
     <div class="featured">
-      <div class="featured-img" style="background-image:url('${m.hero.src}')">
+      <div class="featured-img" data-bg="${m.hero.src}" data-bg-width="1600">
         <span class="featured-src">${esc(m.hero.source)}</span>
       </div>
       <div class="featured-body">
@@ -878,6 +985,7 @@ function renderFeatured() {
     </div>`;
   const btn = el.querySelector('[data-open]');
   if (btn) btn.addEventListener('click', () => openDetail(btn.dataset.open));
+  observeLazyBackgrounds(el);
 }
 
 /* ============================================================
@@ -897,6 +1005,7 @@ function renderRoutes() {
   body.innerHTML =
     (official.length ? `<h3 class="group-title official">官方公开线路</h3>${official.map(routeCard).join('')}` : '') +
     (team.length ? `<h3 class="group-title team">团队原创设计线路</h3>${team.map(routeCard).join('')}` : '');
+  observeLazyBackgrounds(body);
 }
 
 function routeCard(r) {
@@ -938,7 +1047,7 @@ function routeCard(r) {
         </div>
         <div class="route-detail" hidden>${detailHtml}</div>
       </div>
-      ${media ? `<button class="rc-media route-open" type="button" data-route="${esc(r.id)}" aria-label="查看 ${esc(r.title)} 详情" style="background-image:url('/img/${media.card}')"></button>` : ''}
+      ${media ? `<button class="rc-media route-open" type="button" data-route="${esc(r.id)}" aria-label="查看 ${esc(r.title)} 详情" data-bg="/img/${media.card}" data-bg-width="640"></button>` : ''}
     </div>`;
 }
 
@@ -952,7 +1061,7 @@ function openRouteDetail(id) {
   (r.nodes || []).forEach((n) => { (days[n.day] = days[n.day] || []).push(n); });
   const dayKeys = Object.keys(days).sort((a, b) => a - b);
   const official = r.provenance === '官方公开线路';
-  $rd.querySelector('.rd-hero').style.backgroundImage = media.card ? `url('/img/${media.card}')` : '';
+  $rd.querySelector('.rd-hero').style.backgroundImage = media.card ? `url('${photoSrc('/img/' + media.card, 1600)}')` : '';
   $rd.querySelector('.rd-title').textContent = r.title;
   $rd.querySelector('.rd-meta').innerHTML =
     `<span class="rm ${official ? 'official' : 'team'}">${esc(r.provenance || '线路')}</span>` +
@@ -962,7 +1071,7 @@ function openRouteDetail(id) {
     `<span class="rm">${(r.nodes || []).length} 个节点</span>`;
   $rd.querySelector('.rd-sum').textContent = r.summary || '';
   $rd.querySelector('.rd-gal').innerHTML = (media.gallery || []).map((g) =>
-    `<figure style="background-image:url('/img/${g}')" role="img" aria-label="${esc(r.title)}沿途景观"></figure>`).join('');
+    `<figure style="background-image:url('${photoSrc('/img/' + g, 640)}')" role="img" aria-label="${esc(r.title)}沿途景观"></figure>`).join('');
   $rd.querySelector('.rd-days').innerHTML = dayKeys.map((dk) =>
     `<div class="day-label">${dayKeys.length > 1 ? '第 ' + dk + ' 天' : '行程安排'}</div><ul class="steps">` +
     days[dk].map((n) => `<li><b>${esc(n.name)}</b>${n.note ? `<span class="note ${/⚠/.test(n.note) ? 'warn' : ''}">${esc(n.note)}</span>` : ''}</li>`).join('') +
@@ -1074,7 +1183,7 @@ function renderDetail() {
   const media = mediaOf(v.id);
   const heroHtml = media ? `
     <div class="vhero-img">
-      <img src="${media.hero.src}" alt="${esc(v.name)}" loading="lazy">
+      ${detailImage(media.hero.src, v.name, '(max-width: 640px) 100vw, 760px', true)}
       <div class="vhero-cap"><span>${esc(media.hero.caption)}</span><em>${esc(media.hero.source)}</em></div>
     </div>` : '';
 
@@ -1097,7 +1206,7 @@ function renderDetail() {
       <div class="gallery">
         ${media.gallery.map((g) => `
           <figure class="gitem">
-            <img src="${g.src}" alt="${esc(g.caption)}" loading="lazy">
+            ${detailImage(g.src, g.caption, '(max-width: 640px) 100vw, 360px', false)}
             <figcaption><span>${esc(g.caption)}</span><em>${esc(g.source)}</em></figcaption>
           </figure>`).join('')}
       </div>
@@ -1195,6 +1304,17 @@ function markActive(link) {
   document.querySelectorAll('.nav-links-desktop a, .nav-drawer a').forEach((a) => {
     a.classList.toggle('active', a.dataset.link === link);
   });
+}
+
+function initMapWhenNear() {
+  const sec = document.getElementById('map');
+  if (!sec || !('IntersectionObserver' in window)) { initMap(); return; }
+  const obs = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    obs.disconnect();
+    initMap();
+  }, { rootMargin: '360px 0px' });
+  obs.observe(sec);
 }
 
 function setupScrollSpy() {
@@ -1362,11 +1482,12 @@ if ($rd) {
   renderMiniStrip();
   setupStripNav();
   renderFilters();
-  await initMap();
   renderFeatured();
   renderVList();
   renderRoutes();
   renderFaq();
+  observeLazyBackgrounds(document);
   setupScrollSpy();
   handleHash();
+  initMapWhenNear();
 })();

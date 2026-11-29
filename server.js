@@ -199,6 +199,54 @@ async function buildVillage(id) {
   };
 }
 
+// ---------- Local seed fallback（本地无 DB env 时用，生产有 env 永不调用） ----------
+
+function buildHomeLocal() {
+  const list = SEED_VILLAGES.map((v) => ({
+    id: v.id, name: v.name, province: v.province || '重庆市', county: v.county, town: v.town || null,
+    tagline: v.tagline || null, tags: v.tags || [],
+    lat: typeof v.lat === 'number' ? v.lat : null, lng: typeof v.lng === 'number' ? v.lng : null,
+    coord_note: v.coord_note || 'approx', lit_at: null, created_by: '旧林游资料组', is_seed: true,
+    modules: (v.modules && v.modules.length) ? v.modules : DEFAULT_MODULES,
+    poi_count: (v.pois || []).length
+  }));
+  const routes = SEED_ROUTES.map((r) => ({
+    id: r.id, title: r.title, region: r.region || null, days: r.days || 1, season: r.season || null,
+    summary: r.summary || null, nodes: r.nodes || [], provenance: r.provenance || null,
+    caveat: r.caveat || null, source: r.source || null, sort: r.sort || 0
+  }));
+  const counties = Array.from(new Set(list.map((v) => v.county))).sort();
+  const provinces = Array.from(new Set(list.map((v) => v.province))).sort();
+  const tags = Array.from(new Set(list.flatMap((v) => v.tags || []))).sort();
+  const poiTotal = SEED_VILLAGES.reduce((s, v) => s + (v.pois || []).length, 0);
+  return {
+    stats: { villages: list.length, counties: counties.length, pois: poiTotal, routes: routes.length },
+    counties, provinces, tags, villages: list, routes, module_labels: MODULE_LABELS
+  };
+}
+
+function buildVillageLocal(id) {
+  const v = SEED_VILLAGES.find((x) => x.id === id);
+  if (!v) return null;
+  const pois = (v.pois || []).map((p) => ({ id: p.id, village_id: v.id, name: p.name, kind: p.kind || '景点', descr: p.descr || null, grade: p.grade || null, sort: p.sort || 0 }));
+  const persons = (v.persons || []).map((p) => ({ id: p.id, village_id: v.id, name: p.name, era: p.era || null, kind: p.kind || null, title: p.title || null, bio: p.bio || null, anecdote: p.anecdote || null, source: p.source || null, sort: p.sort || 0 }));
+  const county = v.county, town = v.town;
+  const matched = SEED_ROUTES.filter((r) => {
+    const hay = ((r.region || '') + ' ' + (r.title || '') + ' ' + (r.summary || ''));
+    return (town && hay.includes(town)) || (county && hay.includes(county)) || hay.includes(v.name);
+  });
+  const village = {
+    id: v.id, name: v.name, province: v.province || '重庆市', county: v.county, town: v.town || null,
+    tagline: v.tagline || null, tags: v.tags || [],
+    lat: typeof v.lat === 'number' ? v.lat : null, lng: typeof v.lng === 'number' ? v.lng : null,
+    coord_note: v.coord_note || 'approx', intro: v.intro || null, history: v.history || null,
+    culture: v.culture || null, goods: v.goods || null, honors: v.honors || null, sources: v.sources || null,
+    modules: (v.modules && v.modules.length) ? v.modules : DEFAULT_MODULES,
+    lit_at: null, created_by: '旧林游资料组', is_seed: true
+  };
+  return { village, pois, routes: matched, persons, module_labels: MODULE_LABELS };
+}
+
 // ---------- HTTP ----------
 
 const MIME = {
@@ -263,13 +311,12 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!p.startsWith('/api/')) { serveStatic(res, p); return; }
 
-    if (!SB_URL || !SB_KEY) { sendJSON(res, 500, { error: '数据库未就绪' }); return; }
-
-    await ensureSeed();
+    const LOCAL = !SB_URL || !SB_KEY;
+    if (!LOCAL) await ensureSeed();
 
     // GET /api/home
     if (req.method === 'GET' && p === '/api/home') {
-      sendJSON(res, 200, await buildHome());
+      sendJSON(res, 200, LOCAL ? buildHomeLocal() : await buildHome());
       return;
     }
 
@@ -277,7 +324,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/village') {
       const id = (u.searchParams.get('id') || '').trim().slice(0, 80);
       if (!id) { sendJSON(res, 400, { error: '缺少 id' }); return; }
-      const data = await buildVillage(id);
+      const data = LOCAL ? buildVillageLocal(id) : await buildVillage(id);
       if (!data) { sendJSON(res, 404, { error: '未找到该乡村名片' }); return; }
       sendJSON(res, 200, data);
       return;

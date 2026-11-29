@@ -11,7 +11,7 @@
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/img/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=60">
+<link rel="stylesheet" href="/style.css?v=67">
 </head>
 <body>
 
@@ -31,7 +31,6 @@
     <nav class="nav-links nav-links-desktop" id="nav-links-desktop" aria-label="主导航">
       <a href="#map" data-link="map">乡村地图</a>
       <a href="#villages" data-link="villages">乡村名片墙</a>
-      <a href="#routes" data-link="routes">精品线路</a>
       <a href="#local" data-link="local">乡村土著</a>
       <a href="#about" data-link="about">关于</a>
     </nav>
@@ -53,7 +52,6 @@
   <button class="nav-drawer-close" id="nav-drawer-close" type="button" aria-label="关闭导航菜单">✕</button>
   <a href="#map" data-link="map">乡村地图</a>
   <a href="#villages" data-link="villages">乡村名片墙</a>
-  <a href="#routes" data-link="routes">精品线路</a>
   <a href="#local" data-link="local">乡村土著</a>
   <a href="#about" data-link="about">关于</a>
 </nav>
@@ -146,18 +144,6 @@
     </div>
   </section>
 
-  <!-- ===== 精品线路 ===== -->
-  <section class="sec routes-sec" id="routes">
-    <div class="sec-bg" data-bg="img/m-ridge.png" data-bg-responsive="true" aria-hidden="true"></div>
-    <div class="sec-mask" aria-hidden="true"></div>
-    <div class="sec-inner">
-      <p class="kicker">CURATED ROUTES</p>
-      <h2 class="sec-title">精品线路 <span class="sec-more" id="routes-count"></span></h2>
-      <p class="sec-lead" id="routes-lead"></p>
-      <div id="routes-body"></div>
-    </div>
-  </section>
-
   <!-- ===== 乡村土著 ===== -->
   <section class="sec local-sec" id="local">
     <div class="sec-bg" data-bg="img/m-folk.png" data-bg-responsive="true" aria-hidden="true"></div>
@@ -233,9 +219,10 @@
 
 <!-- ===== 名片详情浮层 ===== -->
 <div id="detail" class="detail" aria-hidden="true">
-  <div class="detail-backdrop" data-close></div>
+  <div class="detail-topbar">
+    <button class="detail-back" data-close type="button">← 返回名片墙</button>
+  </div>
   <div class="detail-card">
-    <button class="detail-close" data-close type="button" aria-label="关闭">✕</button>
     <div class="detail-body" id="detail-body"></div>
   </div>
 </div>
@@ -262,7 +249,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="/vendor/echarts.min.js" defer></script>
-<script src="/app.js?v=46" defer></script>
+<script src="/app.js?v=51" defer></script>
 <!-- 动效模块（GSAP）：仅视觉动效，模块加载失败时静默降级，不影响页面功能 -->
 <script type="module" src="/motion.js?v=16"></script>
 </body>

@@ -1322,3 +1322,121 @@ body.nav-open{overflow:hidden}
 .tianlu-feature{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.28);color:#E7EDE3;
   -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
 .tianlu-feature h2{color:#F6E2A4}
+/* 名片墙折叠/展开按钮 */
+.vlist-more{grid-column:1/-1;display:flex;justify-content:center;margin-top:18px}
+.vlist-bar{grid-column:1/-1;display:flex;justify-content:flex-end;margin-bottom:6px}
+
+/* ===== 乡村名片详情：整页深色玻璃（仅 #detail；线路详情仍保持侧拉） ===== */
+#detail .detail-backdrop{display:none}
+#detail.open{display:flex;flex-direction:column}
+#detail .detail-topbar{position:sticky;top:0;z-index:6;flex:0 0 auto;height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:rgba(9,12,17,.82);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.12)}
+#detail .detail-back{color:#E7EDE9;text-decoration:none;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(18,26,20,.42);cursor:pointer;transition:color .2s,border-color .2s,transform .1s ease-out}
+#detail .detail-back:hover{color:#fff;border-color:var(--gold)}
+#detail .detail-back:active{transform:scale(.97)}
+#detail .detail-card{position:static;inset:auto;width:100%;max-width:100%;height:auto;flex:1 1 auto;overflow-y:auto;
+  border-radius:0;transform:none;animation:fadePage .3s ease;background:#12160f;color:#E7EDE3;box-shadow:none}
+@keyframes fadePage{from{opacity:0}to{opacity:1}}
+#detail .detail-body{max-width:1040px;margin:0 auto;padding:26px 20px 90px}
+#detail .vhead h1{color:#F6F3E9}
+#detail .vhead .vregion{color:#CBD5C7}
+#detail .vhead .vtagline{color:#F6E2A4;border-left-color:var(--gold)}
+#detail .vhead .tag{background:rgba(214,178,74,.16);color:#F0D9A0;border:1px solid rgba(214,178,74,.3)}
+#detail .btn-ghost{color:#E7EDE3;border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.04)}
+#detail .btn-ghost:hover{border-color:var(--gold);color:#fff;background:rgba(214,178,74,.12)}
+#detail .module{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22);color:#DCE3D8}
+#detail .module h2{color:#F6F3E9}
+#detail .module h2::before{background:var(--gold)}
+#detail .module p,#detail .module li{color:#DCE3D8}
+#detail .honor-list li{color:#DCE3D8}
+#detail .empty,#detail .loading,#detail .error-box{color:#CBD5C7}
+#detail .source-box{color:#B9C4B6;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+#detail .poi-tab{background:rgba(255,255,255,.06);color:#DCE3D8;border-color:rgba(255,255,255,.18)}
+#detail .poi-tab.on{background:rgba(214,178,74,.16);color:#F6E2A4;border-color:var(--gold)}
+#detail .poi-tab i{color:#9FB0A2}
+#detail .poi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+#detail .poi h4{color:#F6F3E9}
+#detail .poi p{color:#C7D0C4}
+#detail .poi-kind{background:rgba(214,178,74,.16);color:#F0D9A0}
+#detail .poi-grade{color:#B9C4B6}
+#detail .pm-sub{color:#B9C4B6}
+#detail .tl-name{color:#F6F3E9}
+#detail .tl-era,#detail .tl-kind{color:#B9C4B6}
+#detail .tl-title{color:#F6E2A4}
+#detail .tl-bio{color:#DCE3D8}
+#detail .tl-anec{color:#CBD5C7;background:rgba(255,255,255,.05)}
+#detail .tl-src{color:#9FB0A2}
+#detail .tl-node{background:rgba(214,178,74,.18);color:#F6E2A4;border-color:rgba(214,178,74,.4)}
+#detail .gallery .gitem figcaption span,#detail .vhero-cap span{color:#F4F1E6}
+
+/* ============ 全站剩余米白/绿框 → 玻璃质感（延续深色主题，颜色偏淡） ============ */
+/* 主按钮：绿色 → 淡金玻璃 */
+.btn-primary{background:rgba(214,178,74,.16);color:#F6E2A4;border:1px solid rgba(214,178,74,.5)}
+.btn-primary:hover{background:rgba(214,178,74,.26);color:#fff}
+/* 核实边界提示：米黄块 → 淡金玻璃条 */
+.caveat{background:rgba(214,178,74,.10);color:#E7D9A8;border:1px solid rgba(214,178,74,.28);border-left:3px solid var(--gold)}
+/* 荣誉 chip / POI 徽标：浅底淡字看不清 → 玻璃 chip + 浅字 */
+.honor-list li{background:rgba(255,255,255,.07);color:#DCE3D8;border:1px solid rgba(255,255,255,.16)}
+.poi-grade{background:rgba(214,178,74,.16);color:#F0D9A0;border:1px solid rgba(214,178,74,.3)}
+.poi-kind{background:rgba(255,255,255,.08);color:#CBD5C7;border:1px solid rgba(255,255,255,.14)}
+
+/* 乡村土著：卡片/步骤/口号/价值条 → 玻璃 */
+.local-sec .feat,.feat{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22);color:#E7EDE3}
+.feat b{color:#F6E2A4}
+.feat p{color:#CBD5C7}
+.local-sec .fi{color:#F6E2A4}
+.tz-cat{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22);color:#E7EDE3}
+.tz-cat b{color:#F6E2A4}
+.tz-cat p{color:#CBD5C7}
+.tz-steps li{background:rgba(18,26,20,.42);border:1px solid rgba(255,255,255,.18)}
+.tz-steps li::before{background:rgba(214,178,74,.18);color:#F6E2A4;border-color:rgba(214,178,74,.4)}
+.tz-steps li b{color:#F6F3E9}
+.tz-steps li span{color:#B9C4B6}
+.tz-slogan{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22)}
+.tz-slogan p{color:#F6E2A4}
+.tz-slogan em{color:#CBD5C7}
+.tz-value{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22);color:#E7EDE3}
+.tz-value b{color:#F6E2A4}
+
+/* 关于 / FAQ：卡片 → 玻璃，Q 标记改金 */
+.faq-item{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.22)}
+.faq-item b{color:#F6F3E9}
+.faq-item b::before{color:#F6E2A4}
+.faq-item p{color:#CBD5C7}
+
+/* 线路详情抽屉：米白/绿 → 深色玻璃；行程去重（只在卡片展开里出现）；按钮对齐 */
+#route-detail .detail-card,#route-detail .rd-card{background:#12160f;color:#E7EDE3}
+#route-detail .detail-close{background:rgba(18,26,20,.5);color:#E7EDE3;border:1px solid rgba(255,255,255,.28)}
+#route-detail .detail-close:hover{background:rgba(214,178,74,.2);color:#fff;border-color:var(--gold)}
+#route-detail .rd-sum,#route-detail .rd-body p{color:#DCE3D8}
+#route-detail .rm{background:rgba(255,255,255,.10);color:#DCE3D8;border:1px solid rgba(255,255,255,.18)}
+#route-detail .rm.official{background:rgba(74,107,83,.3);color:#CFE0C6;border-color:rgba(207,224,198,.32)}
+#route-detail .rm.team{background:rgba(176,116,63,.3);color:#F0D9A0;border-color:rgba(240,217,160,.32)}
+#route-detail .rd-gal figure{border-color:rgba(255,255,255,.16);background-color:rgba(18,26,20,.4)}
+#route-detail .rd-src{color:#B9C4B6;border-top-color:rgba(255,255,255,.16)}
+#route-detail .rd-days{display:none}
+/* 线路卡两个操作按钮对齐、等高 */
+.rc-actions{align-items:center}
+.rc-actions .route-toggle{margin-top:0}
+.rc-actions .btn,.rc-actions .route-toggle{height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:1}
+
+/* 详情：图集卡玻璃化（去掉米白署名条）+ 天路时间轴标题加粗放大换色 */
+#detail .gitem{background:rgba(18,26,20,.5);border:1px solid rgba(255,255,255,.18)}
+#detail .gitem figcaption span{color:#E7EDE3}
+#detail .gitem figcaption em{color:#B9C4B6}
+#detail .tf-lead{color:#DCE3D8}
+#detail .tf-step{border-top-color:rgba(255,255,255,.14)}
+#detail .tf-year{color:#E89A8C}
+#detail .tf-body b{color:#F6E2A4;font-weight:700;font-size:17px;letter-spacing:.3px}
+#detail .tf-body p{color:#CBD5C7}
+
+/* 乡村土著：图标去粉彩方块 → 深色玻璃+金字金环；「土著」印章做出立体质感 */
+.local-sec .fi{
+  background:rgba(18,26,20,.55);color:#F6E2A4;
+  border:1px solid rgba(214,178,74,.5);border-radius:14px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.35);
+}
+.local-sec .tz-seal{
+  background:linear-gradient(135deg,var(--seal),#7E2A20);color:#F7E9C9;
+  box-shadow:inset 0 0 0 1px rgba(247,233,201,.4),0 6px 16px rgba(0,0,0,.42);
+}

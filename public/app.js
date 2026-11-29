@@ -919,14 +919,16 @@ async function initMap() {
     名片墙
    ============================================================ */
 
+let vlistExpanded = false;
 function renderVList() {
   const el = document.getElementById('vlist');
   const count = document.getElementById('vlist-count');
   if (!el) return;
-  const list = filteredVillages();
-  // 下庄村作为典型案例固定排在名片墙第一位
-  list.sort((a, b) => (b.id === 'xiazhuang' ? 1 : 0) - (a.id === 'xiazhuang' ? 1 : 0));
-  if (count) count.textContent = '（' + list.length + ' 张）';
+  const full = filteredVillages().filter((v) => v.id !== 'xiazhuang'); // 下庄村只在顶部典型案例出现一次
+  const LIMIT = 6;
+  const showAll = vlistExpanded || full.length <= LIMIT;
+  const list = showAll ? full : full.slice(0, LIMIT);
+  if (count) count.textContent = '（' + full.length + ' 张）';
   if (!list.length) {
     el.innerHTML = '<div class="empty" style="grid-column:1/-1">没有匹配的乡村，换个筛选条件试试。</div>';
     // 列表高度变化会改变后续段落的位置，通知背景擦除层重新测量。
@@ -949,10 +951,23 @@ function renderVList() {
           <span><span class="lamp"></span> 去处 ${v.poi_count}</span>
           ${v.lit_at ? `<span>${fmtDate(v.lit_at)}</span>` : ''}
         </div>
-        <span class="vrow-go">看名片 →</span>
+        <span class="vrow-go">查看详情 →</span>
       </div>
     </article>`;
   }).join('');
+  if (full.length > LIMIT) {
+    const more = document.createElement('div');
+    more.className = 'vlist-more';
+    more.innerHTML = `<button class="chips-toggle" id="vlist-toggle" type="button" aria-expanded="${showAll ? 'true' : 'false'}">${showAll ? '收起 ▴' : '展开更多 · 共 ' + full.length + ' 个乡村 ▾'}</button>`;
+    el.appendChild(more);
+    const tgl = document.getElementById('vlist-toggle');
+    if (tgl) tgl.addEventListener('click', () => { vlistExpanded = !vlistExpanded; renderVList(); });
+  }
+  if (showAll && full.length > LIMIT) {
+    el.insertAdjacentHTML('afterbegin', '<div class="vlist-bar"><button class="chips-toggle" id="vlist-collapse-top" type="button" aria-expanded="true">收起 ▴</button></div>');
+    const top = document.getElementById('vlist-collapse-top');
+    if (top) top.addEventListener('click', () => { vlistExpanded = false; renderVList(); });
+  }
   el.querySelectorAll('.vrow').forEach((c) => c.addEventListener('click', () => openDetail(c.dataset.id)));
   observeLazyBackgrounds(el);
   // 搜索 / 筛选会重建列表并改变页面高度，通知背景擦除层重新测量段落位置。
@@ -980,7 +995,7 @@ function renderFeatured() {
         <p class="featured-tag">${esc(v.tagline)}</p>
         <p class="featured-intro">${esc(v.intro)}</p>
         <ul class="featured-list">${feats}</ul>
-        <button class="btn btn-primary btn-sm" data-open="xiazhuang" type="button">查看完整名片</button>
+        <button class="btn btn-primary btn-sm" data-open="xiazhuang" type="button">查看详情</button>
       </div>
     </div>`;
   const btn = el.querySelector('[data-open]');
@@ -1039,7 +1054,7 @@ function routeCard(r) {
         ${r.summary ? `<p>${esc(r.summary)}</p>` : ''}
         ${r.caveat ? `<div class="caveat"><b>核实边界：</b>${esc(r.caveat)}</div>` : ''}
         <div class="rc-actions">
-          <button class="btn btn-primary btn-sm route-open" data-route="${esc(r.id)}" type="button">查看详情 →</button>
+          <button class="btn btn-primary btn-sm route-open" data-route="${esc(r.id)}" type="button">活动介绍 →</button>
           <button class="route-toggle" type="button" aria-expanded="false" data-n="${nCount}">
             <span class="rt-label">展开详细行程 · ${nCount} 个节点</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1297,7 +1312,7 @@ document.addEventListener('keydown', (e) => {
     导航高亮 + 路由
    ============================================================ */
 
-const NAV_LINKS = ['map', 'villages', 'routes', 'local', 'about'];
+const NAV_LINKS = ['map', 'villages', 'local', 'about'];
 
 function markActive(link) {
   // 桌面横向导航与移动端抽屉两处都要同步高亮
@@ -1484,7 +1499,6 @@ if ($rd) {
   renderFilters();
   renderFeatured();
   renderVList();
-  renderRoutes();
   renderFaq();
   observeLazyBackgrounds(document);
   setupScrollSpy();
